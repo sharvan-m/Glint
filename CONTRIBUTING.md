@@ -35,7 +35,7 @@ For shot tracking problems, describe the scene and the lighting too. Issues are 
 
 ## Releases (maintainer)
 
-Every version is published on GitHub Releases with its APK and SHA-256 checksum. From 0.2.0, a version goes out only after tracking has passed on a real phone. Version 0.1 is an early pre-release from before this rule.
+Every version is published on GitHub Releases with its APK and SHA-256 checksum. While Glint is unfinished, versions go out as pre-releases. A full release needs tracking to pass on a real phone first.
 
 1. In `app/build.gradle.kts`, raise `versionCode` by one and set `versionName`.
 2. Give the version a dated section in `CHANGELOG.md`, for example `## [0.2.0] - 2027-01-15`.
@@ -47,11 +47,12 @@ Every version is published on GitHub Releases with its APK and SHA-256 checksum.
    GLINT_KEYSTORE=/path/to/release.jks ./scripts/release.sh
    ```
 
-6. Install that APK on a real phone and test tracking.
+6. Install that APK on a phone and try it. For a full release, tracking must pass on a real phone.
 7. Publish the same APK you tested:
 
    ```bash
-   ./scripts/release.sh --publish --phone-test-passed
+   ./scripts/release.sh --publish --prerelease          # unfinished test version
+   ./scripts/release.sh --publish --phone-test-passed   # full release
    ```
 
 The script needs Bash, the Android SDK build tools and a logged-in [GitHub CLI](https://cli.github.com/). On Windows, run it in Git Bash. It asks for the key password when it signs.

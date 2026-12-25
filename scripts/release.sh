@@ -2,7 +2,8 @@
 # Builds, signs and publishes a Glint release.
 #
 #   GLINT_KEYSTORE=/path/key.jks scripts/release.sh     Test, build and sign. Publishes nothing.
-#   scripts/release.sh --publish --phone-test-passed    Publish the APK built above.
+#   scripts/release.sh --publish --prerelease           Publish that APK as an unfinished test version.
+#   scripts/release.sh --publish --phone-test-passed    Publish that APK as a full release.
 #
 # The two steps are separate so that the APK tested on a phone is the one people download.
 set -euo pipefail
@@ -11,18 +12,19 @@ cd "$(dirname "$0")/.."
 repo="sharvan-m/Glint"
 die() { echo "Error: $*" >&2; exit 1; }
 
-publish=false; tested=false
+publish=false; tested=false; pre=false
 for arg in "$@"; do
   case "$arg" in
     --publish) publish=true ;;
     --phone-test-passed) tested=true ;;
-    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --prerelease) pre=true ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option: $arg" ;;
   esac
 done
 
-if $publish && ! $tested; then
-  die "test tracking on a real phone first, then add --phone-test-passed"
+if $publish && ! $tested && ! $pre; then
+  die "add --prerelease for a test version, or --phone-test-passed once tracking has passed on a real phone"
 fi
 
 version=$(sed -n 's/^ *versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
@@ -58,7 +60,7 @@ if ! $publish; then
   (cd "$out" && sha256sum --text "$name" > "$name.sha256" && cat "$name.sha256")
   echo "$commit" > "$out/commit"
   echo "Built $out/$name (version code $code). Nothing was published."
-  echo "Next: test it on a real phone, then run scripts/release.sh --publish --phone-test-passed"
+  echo "Next: try it on a phone, then publish with --prerelease or --phone-test-passed"
   exit 0
 fi
 
@@ -75,5 +77,15 @@ line=$(grep -F "$heading" CHANGELOG.md || true)
 [[ "$line" =~ [0-9]{4}-[0-9]{2}-[0-9]{2} ]] || die "give $version a release date in CHANGELOG.md"
 awk -v h="$heading" 'index($0, h) == 1 { on = 1; next } on && /^## \[/ { exit } on' CHANGELOG.md > "$out/notes.md"
 
+title="Glint $version"
+flags=()
+if $pre; then
+  title="$title (test version)"
+  flags+=(--prerelease)
+  if ! $tested; then
+    printf '\n> This is an unfinished test version. Shot tracking has not been confirmed on a real phone.\n' >> "$out/notes.md"
+  fi
+fi
+
 gh release create "$tag" "$out/$name" "$out/$name.sha256" \
-  --repo "$repo" --target "$commit" --title "Glint $version" --notes-file "$out/notes.md"
+  --repo "$repo" --target "$commit" --title "$title" --notes-file "$out/notes.md" ${flags[@]+"${flags[@]}"}
