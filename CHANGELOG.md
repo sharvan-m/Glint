@@ -4,7 +4,11 @@ Notable changes to Glint are listed here. Versions follow [Semantic Versioning](
 
 ## [0.2.0] - Unreleased
 
-The first public version.
+In development. So far it has the same app features as 0.1, plus the project documentation and a signed release process.
+
+## [0.1] - 2026-12-25
+
+The first public version, published as an early pre-release. Shot tracking has not been confirmed on a real phone.
 
 ### Camera
 

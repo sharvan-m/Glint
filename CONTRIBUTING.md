@@ -35,7 +35,7 @@ For shot tracking problems, describe the scene and the lighting too. Issues are 
 
 ## Releases (maintainer)
 
-Every version is published on GitHub Releases with its APK and SHA-256 checksum. A version goes out only after tracking has passed on a real phone.
+Every version is published on GitHub Releases with its APK and SHA-256 checksum. From 0.2.0, a version goes out only after tracking has passed on a real phone. Version 0.1 is an early pre-release from before this rule.
 
 1. In `app/build.gradle.kts`, raise `versionCode` by one and set `versionName`.
 2. Give the version a dated section in `CHANGELOG.md`, for example `## [0.2.0] - 2027-01-15`.

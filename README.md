@@ -18,7 +18,7 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-> **Status:** 0.2.0 is in development. Shot tracking is still being tested on real phones, and no APK has been released yet.
+> **Status:** Glint is in active development and is not finished. [Version 0.1](https://github.com/sharvan-m/Glint/releases/tag/v0.1) is available as an early pre-release, and 0.2.0 is in progress. Shot tracking is still being tested on real phones.
 
 ## Features
 
@@ -60,7 +60,10 @@ Photos are saved to `Pictures/Glint` on Android 10 and later. Sharing happens on
 
 Glint needs **Android 8.0 or later** and a camera.
 
-There is no released APK yet. When there is, it will appear on the [Releases page](https://github.com/sharvan-m/Glint/releases) with a SHA-256 checksum. Until then, you can build Glint from source.
+1. Open the [Releases page](https://github.com/sharvan-m/Glint/releases) on your phone and download the APK for the version you want. Each one comes with a SHA-256 checksum.
+2. Open the file and allow the installation if Android asks.
+
+Version 0.1 is a debug build. Later versions will use a permanent signing key, so you will need to uninstall 0.1 before installing them.
 
 ## Build from source
 
