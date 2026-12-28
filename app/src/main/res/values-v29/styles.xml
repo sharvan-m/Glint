@@ -1,0 +1,7 @@
+<resources>
+    <style name="Glint" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F4F0</item>
+        <!-- Glint has its own dark theme. Some phones would otherwise recolour it, and white text could land on white. -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

@@ -18,30 +18,34 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-> **Status:** Glint is in active development and is not finished. [Version 0.1](https://github.com/sharvan-m/Glint/releases/tag/v0.1) is available as an early pre-release, and 0.2.0 is in progress. Shot tracking is still being tested on real phones.
+> **Status:** [Version 2.0](https://github.com/sharvan-m/Glint/releases/tag/v2.0) is the current release. Please report problems in [Issues](https://github.com/sharvan-m/Glint/issues).
 
 ## Features
 
 ### Camera
 
-- **Find a shot.** Tap the spark and Glint marks a suggested frame, with a short reason for choosing it.
+- **Find a shot.** Tap the spark and Glint looks for faces and subjects, then marks a suggested frame with a short reason for choosing it.
 - **Live guidance.** Follow prompts such as "Turn right", "Tilt up" or "Zoom in or step closer". The frame turns green when you are lined up.
 - **Draw your own frame.** Drag across the part of the scene you want, and Glint guides you to that instead.
 - **24 pose guides.** Standing, moving and seated silhouettes appear over the camera view, each with a short tip.
 - **Light controls.** Adjust exposure, or set ISO and shutter speed by hand on phones that support it.
-- **The essentials.** Pinch to zoom, tap to focus, flash, 3 and 10 second timers, a thirds grid, front and back cameras, and 3:4, 4:5, 1:1 and 9:16 photos.
+- **Smudge note.** Glint can tell you when the lens looks smudged. It is cautious, so it may miss a faint smudge.
+- **Sounds.** Optional dial clicks and a shutter sound, with a Silent switch in the gallery.
+- **The essentials.** Zoom buttons, pinch to zoom, tap to focus, flash, 3 and 10 second timers, a thirds grid, front and back cameras, and 3:4, 4:5, 1:1 and 9:16 photos.
 
 ### Editor
 
 - **12 looks** with adjustable strength: Clean, Harbour, Apricot, Night Bus, Dry Grass, Graphite, Picnic, Matinee, Linen, Plum, Attic and Chalk.
-- **15 adjustments** for light, colour and film effects, including grain, halation, glow, light leaks and dust.
+- **Suggestions in every section.** Glint proposes a look or adjustment with a short reason, or says the photo looks good already.
+- **Light, colour and film controls,** including grain, halation, glow, light leaks and dust.
+- **Colour mix and curves.** Tune eight colour families, or shape brightness, red, green and blue.
 - **Framing tools.** Crop, rotate, mirror, add a border or stamp the date.
 - **Originals stay untouched.** Each edit is saved as a new photo. Open it again in Glint to carry on from the same settings.
 - **Quick checks.** Hold the photo to see the original, undo a step, or reset everything.
 
 ### Gallery
 
-Browse the photos you took or edited with Glint, grouped by month and filtered by originals or edits.
+Browse the photos you took or edited with Glint, grouped by month and filtered by originals or edits. Glint does not show the other photos on your phone. The app comes in a light theme, Pearl, and a dark theme, Smoke.
 
 ## Privacy
 
@@ -52,7 +56,7 @@ Glint finds and tracks shots on your phone. The app does not request internet ac
 | Camera | To show the camera view and take photos |
 | Storage (Android 8 and 9 only) | To save photos to the phone |
 
-A bundled Android library also adds the network state permission, which can only check whether the phone is connected. Glint does not use it.
+Faces and subjects are found by models inside the app, so your photos are not sent anywhere for this.
 
 Photos are saved to `Pictures/Glint` on Android 10 and later. Sharing happens only when you tap Share.
 
@@ -63,7 +67,7 @@ Glint needs **Android 8.0 or later** and a camera.
 1. Open the [Releases page](https://github.com/sharvan-m/Glint/releases) on your phone and download the APK for the version you want. Each one comes with a SHA-256 checksum.
 2. Open the file and allow the installation if Android asks.
 
-Version 0.1 is a debug build. Later versions will use a permanent signing key, so you will need to uninstall 0.1 before installing them.
+Version 2.0 is signed with a test key. A later version with a permanent key will need a fresh install, which removes Glint's saved edit settings. Photos already saved to your phone stay there. If Android refuses to install 2.0 over 0.1, uninstall 0.1 first.
 
 ## Build from source
 
@@ -89,11 +93,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## How it works
 
 1. **Read.** Each camera frame that Glint analyses is reduced to a 72 × 96 grid of brightness and colour strength.
-2. **Choose.** Glint scores possible crops by how much detail they hold, where that detail sits, and how clean the edges are.
+2. **Choose.** On-device ML Kit models find faces and objects. Glint scores possible crops by where those subjects and the detail sit, and how clean the edges are.
 3. **Follow.** It matches a small brightness pattern in later frames to keep the marked frame in place as you move or zoom.
 4. **Guide.** The frame's position and size become one simple instruction at a time.
 
-This uses image measurements, not a trained AI model. It works best on scenes with clear detail. Glint tells you when an area is too plain to follow or when it has lost the shot.
+Everything runs on the phone. It works best on scenes with clear detail. Glint tells you when an area is too plain to follow or when it has lost the shot.
 
 ### Project layout
 

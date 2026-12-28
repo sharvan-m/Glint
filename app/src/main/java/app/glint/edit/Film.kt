@@ -20,7 +20,9 @@ data class Recipe(
     /** This look at [strength], plus the user's own adjustments. */
     fun with(strength: Float, more: Recipe): Recipe {
         val b = more.list()
-        return of(list().mapIndexed { i, v -> (v * strength + b[i]).coerceIn(if (i in 7..11 || i > 12) 0f else -1f, 1f) })
+        // A black and white look stays free of colour, whatever a correction adds, by as much as the look is on.
+        val mono = colour <= -1f
+        return of(list().mapIndexed { i, v -> (v * strength + if (i == 6 && mono) b[i] * (1 - strength) else b[i]).coerceIn(if (i in 7..11 || i > 12) 0f else -1f, 1f) })
     }
     companion object {
         fun of(v: List<Float>) = Recipe(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14])
@@ -47,16 +49,18 @@ object Film {
     private const val REF = 1600f
 
     /** Develops upright ARGB pixels in place, using every core. Texture is sized to the picture, so small previews match the export. */
-    fun develop(px: IntArray, w: Int, h: Int, r: Recipe, seed: Int = 7, alive: () -> Boolean = { true }) {
+    fun develop(px: IntArray, w: Int, h: Int, r: Recipe, seed: Int = 7, tune: Tune = Tune(), alive: () -> Boolean = { true }) {
+        val tuned = if (tune.plain) null else Tuned(tune)
         val bloom = if (r.halation > 0f || r.glow > 0f) brightMap(px, w, h) else null
         val gain = exp(r.exposure * 1.2f); val toRef = REF / max(w, h)
         val parts = min(h, 32)
         IntStream.range(0, parts).parallel().forEach { part ->
-            if (alive()) for (y in h * part / parts until h * (part + 1) / parts) row(px, w, h, y, r, seed, bloom, gain, toRef)
+            if (alive()) for (y in h * part / parts until h * (part + 1) / parts) row(px, w, h, y, r, seed, bloom, gain, toRef, tuned)
         }
     }
 
-    private fun row(px: IntArray, w: Int, h: Int, y: Int, r: Recipe, seed: Int, bloom: FloatArray?, gain: Float, toRef: Float) {
+    private fun row(px: IntArray, w: Int, h: Int, y: Int, r: Recipe, seed: Int, bloom: FloatArray?, gain: Float, toRef: Float, tuned: Tuned?) {
+        val rgb = FloatArray(3)
         for (x in 0 until w) {
             val i = y * w + x; val p = px[i]
             var cr = (p shr 16 and 255) / 255f * gain * (1 + .18f * r.warmth + .06f * r.tint)
@@ -68,6 +72,7 @@ object Film {
             if (r.split != 0f) { val s = r.split * .22f * (l - .45f); cr += s; cb -= s }
             val grey = .299f * cr + .587f * cg + .114f * cb
             cr = grey + (cr - grey) * (1 + r.colour); cg = grey + (cg - grey) * (1 + r.colour); cb = grey + (cb - grey) * (1 + r.colour)
+            if (tuned != null) { rgb[0] = cr; rgb[1] = cg; rgb[2] = cb; tuned.apply(rgb); cr = rgb[0]; cg = rgb[1]; cb = rgb[2] }
             if (bloom != null) {
                 val g = sample(bloom, x / w.toFloat(), y / h.toFloat())
                 val a = g * r.halation; val b = g * r.glow * .55f

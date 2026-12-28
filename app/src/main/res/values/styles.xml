@@ -1,5 +1,5 @@
 <resources>
-    <style name="Glint" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0B1626</item>
+    <style name="Glint" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F4F0</item>
     </style>
 </resources>
